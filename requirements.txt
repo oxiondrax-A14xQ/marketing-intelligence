@@ -1,0 +1,15 @@
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.1
+xgboost==2.1.0
+scipy==1.13.1
+SQLAlchemy==2.0.31
+psycopg[binary]==3.2.1
+fastapi==0.111.1
+uvicorn[standard]==0.30.3
+pydantic==2.8.2
+streamlit==1.37.0
+plotly==5.23.0
+joblib==1.4.2
+python-dotenv==1.0.1
+requests==2.32.3

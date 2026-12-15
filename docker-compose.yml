@@ -1,0 +1,53 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: mmm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mmm_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mmm_password}
+      POSTGRES_DB: ${POSTGRES_DB:-marketing_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/01_create_schemas.sql:/docker-entrypoint-initdb.d/01_create_schemas.sql
+      - ./sql/02_create_tables.sql:/docker-entrypoint-initdb.d/02_create_tables.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mmm_user} -d ${POSTGRES_DB:-marketing_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: mmm_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mmm_user}:${POSTGRES_PASSWORD:-mmm_password}@db:5432/${POSTGRES_DB:-marketing_db}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./models:/app/models
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: mmm_dashboard
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
